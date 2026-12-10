@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Phoen1x.KG — визитка</title>
+<meta name="claude:search" content="Тёмная минималистичная NFC-визитка компании Phoen1x.KG. Одна страница с именем, должностью и кнопками для Instagram, WhatsApp, Telegram, сайта, телефона и почты. Похоже на страницу «ссылка в био» или цифровую визитку.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0C0E12; --panel:#15181E; --line:#23272F; --text:#ECE7DF; --muted:#8A8F98;
+  --ember:#F2B33D; --flame:#E2552B;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+:root[data-theme="dark"]{color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}}
+*,*::before,*::after{box-sizing:inherit;margin:0}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{min-height:100%;background:var(--bg);color:var(--text);
+  font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;
+  display:flex;justify-content:center;padding:48px 20px 40px}
+main{width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center}
+.mark{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;
+  background:var(--panel);position:relative;
+  font-family:Unbounded,"Arial Black",sans-serif;font-weight:700;font-size:28px;color:var(--ember)}
+.mark::before{content:"";position:absolute;inset:-3px;border-radius:50%;z-index:-1;
+  background:conic-gradient(from 200deg,var(--flame),var(--ember),transparent 70%,var(--flame));
+  animation:spin 9s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){.mark::before{animation:none}}
+h1{font-family:Unbounded,"Arial Black",sans-serif;font-weight:700;font-size:clamp(28px,8vw,34px);
+  letter-spacing:-.02em;margin-top:24px}
+.name{margin-top:6px;font-weight:600}
+.role{color:var(--muted);font-size:15px;margin-top:2px;text-align:center}
+.links{list-style:none;padding:0;width:100%;margin-top:32px;border-top:1px solid var(--line)}
+.links a{display:flex;align-items:center;gap:14px;padding:16px 4px;border-bottom:1px solid var(--line);
+  color:var(--text);text-decoration:none;font-size:16px;transition:color .2s}
+.links a:hover,.links a:focus-visible{color:var(--ember)}
+.links a:focus-visible{outline:2px solid var(--ember);outline-offset:2px;border-radius:6px}
+.links svg{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round}
+.links small{margin-left:auto;color:var(--muted);font-size:13px}
+footer{margin-top:36px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<main>
+  <div class="mark" aria-hidden="true">P1</div>
+  <h1>Phoen1x.KG</h1>
+  <p class="name" id="name"></p>
+  <p class="role" id="role"></p>
+  <ul class="links" id="links"></ul>
+  <footer>NFC-визитка от Phoen1x.KG</footer>
+</main>
+<script>
+/* === Данные клиента: меняйте только этот блок === */
+const CARD = {
+  name: "Мамашакиров Нурислам",
+  role: "Студент",
+  links: [
+    {type:"instagram", label:"Instagram", value:"phoen1x.kg"},
+    {type:"whatsapp",  label:"WhatsApp",  value:"996220233693"},
+    {type:"telegram",  label:"Telegram",  value:"shaqirovvv"},
+    {type:"phone",     label:"Позвонить", value:"+996 220 233-693"},
+    {type:"web",       label:"Сайт",      value:"https://phoenixkg.vercel.app"}
+  ]
+};
+/* ================================================ */
+const ICON = {
+  instagram:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/>',
+  whatsapp:'<path d="M3 21l1.6-4.6A8.5 8.5 0 1 1 7.8 19.6z"/><path d="M9 9.5c.3 2 2.5 4.3 5 5l1-1.2-1.8-.9-.8.8c-1-.4-1.9-1.3-2.3-2.3l.8-.8-.9-1.8z"/>',
+  telegram:'<path d="M21 4L3 11.2l6 2.1L11 20l3.2-4 4.6 3.4z"/><path d="M9 13.3L18 7"/>',
+  phone:'<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
+  web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'
+};
+const href = (t,v) => ({
+  instagram:"https://instagram.com/"+v, whatsapp:"https://wa.me/"+v.replace(/\D/g,""),
+  telegram:"https://t.me/"+v, phone:"tel:"+v, web:v, mail:"mailto:"+v
+})[t];
+const hint = (t,v) => t==="web" ? v.replace(/^https?:\/\//,"") : t==="mail"||t==="phone" ? v : "@"+v.replace(/^@/,"");
+document.getElementById("name").textContent = CARD.name;
+document.getElementById("role").textContent = CARD.role;
+document.getElementById("links").innerHTML = CARD.links.map(l =>
+  `<li><a href="${href(l.type,l.value)}" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" aria-hidden="true">${ICON[l.type]}</svg>${l.label}
+    <small>${l.type==="whatsapp"?"+"+l.value:hint(l.type,l.value)}</small></a></li>`).join("");
+</script>
+</body>
+</html>
